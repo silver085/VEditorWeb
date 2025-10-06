@@ -30,7 +30,7 @@ function findBestName(bytes: Uint8Array): string | null {
   return best?.trim() || null;
 }
 
-export function parsePatchDump(bytes: Uint8Array): Patch | null {
+export function parsePatch(bytes: Uint8Array): Patch | null {
   if (bytes.length < 20) return null;
   if (bytes[0] !== 0xF0 || bytes[1] !== 0x41 || bytes.at(-1) !== 0xF7) return null;
 

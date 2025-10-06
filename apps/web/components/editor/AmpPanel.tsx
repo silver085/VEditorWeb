@@ -1,75 +1,48 @@
 "use client";
-import React, { useState } from "react";
-import { encodeSetParam, ADDR } from "@v-editor/core-vg88";
+
+import React from "react";
 import { usePatchStore } from "../../store";
-import { ensureOutput, send } from "../../midi";
 
 export default function AmpPanel() {
-  const patch = usePatchStore((s) => s.patch);
-  const setPatch = usePatchStore((s) => s.setPatch);
-  const [debounceTimer, setDebounceTimer] = useState<NodeJS.Timeout | null>(
-    null
-  );
+  const { patch, setPatch } = usePatchStore();
 
-  function queueSend(addr: readonly number[], value: number) {
-    if (debounceTimer) clearTimeout(debounceTimer);
-    const t = setTimeout(async () => {
-      const out = await ensureOutput();
-      if (!out) return;
-      const msg = encodeSetParam(addr, [Math.max(0, Math.min(127, value))]);
-      send(out, msg);
-    }, 40);
-    setDebounceTimer(t);
-  }
-
-  function handleChange(param: "gain" | "level", value: number) {
-    const updatedPatch = {
+  const handleChange = (key: string, value: number) => {
+    setPatch({
       ...patch,
-      amp: { ...patch.amp, [param]: value },
-    };
-    setPatch(updatedPatch);
-    queueSend(
-      param === "gain" ? ADDR.AMP_GAIN : ADDR.AMP_LEVEL,
-      value
-    );
-  }
+      amp: {
+        ...patch.amp,
+        [key]: value,
+      },
+    });
+  };
 
   return (
-    <section
-      style={{
-        background: "#111",
-        padding: 16,
-        borderRadius: 8,
-        marginTop: 16,
-        color: "#eee",
-        display: "grid",
-        gap: 16,
-        maxWidth: 480,
-      }}
-    >
-      <h3 style={{ fontWeight: 600, fontSize: 18 }}>AMP Controls</h3>
-
-      <label style={{ display: "grid", gap: 6 }}>
-        Gain: <strong>{patch.amp.gain}</strong>
-        <input
-          type="range"
-          min="0"
-          max="127"
-          value={patch.amp.gain}
-          onChange={(e) => handleChange("gain", parseInt(e.target.value, 10))}
-        />
-      </label>
-
-      <label style={{ display: "grid", gap: 6 }}>
-        Level: <strong>{patch.amp.level}</strong>
-        <input
-          type="range"
-          min="0"
-          max="127"
-          value={patch.amp.level}
-          onChange={(e) => handleChange("level", parseInt(e.target.value, 10))}
-        />
-      </label>
-    </section>
+    <div className="bg-neutral-900 text-neutral-100 rounded-xl p-6 shadow-lg flex flex-col gap-6">
+      <h2 className="text-lg font-semibold">Amp Panel</h2>
+      <div className="flex flex-col gap-4">
+        <div>
+          <label className="block mb-1 text-sm text-neutral-400">Gain</label>
+          <input
+            type="range"
+            min="0"
+            max="127"
+            value={patch?.amp?.gain ?? 64}
+            onChange={(e) => handleChange("gain", Number(e.target.value))}
+            className="w-full accent-emerald-400"
+          />
+        </div>
+        <div>
+          <label className="block mb-1 text-sm text-neutral-400">Level</label>
+          <input
+            type="range"
+            min="0"
+            max="127"
+            value={patch?.amp?.level ?? 64}
+            onChange={(e) => handleChange("level", Number(e.target.value))}
+            className="w-full accent-emerald-400"
+          />
+        </div>
+      </div>
+    </div>
   );
 }

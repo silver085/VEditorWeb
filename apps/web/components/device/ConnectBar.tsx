@@ -1,70 +1,39 @@
 "use client";
+
 import React, { useEffect, useState } from "react";
 import { parsePatch } from "@v-editor/core-vg88";
 import { usePatchStore } from "../../store";
+import { getInputs, getOutputs, onMessage } from "../../midi";
 
 export default function ConnectBar() {
   const [status, setStatus] = useState("Disconnected");
-  const setPatch = usePatchStore((s) => s.setPatch);
+  const { setPatch } = usePatchStore();
 
   useEffect(() => {
-    async function setupMIDI() {
-      try {
-        const access = await navigator.requestMIDIAccess({ sysex: true });
-        setStatus("Connected");
+    const inputs = getInputs();
+    const outputs = getOutputs();
 
-        for (const input of access.inputs.values()) {
-          console.log("🎹 Listening to:", input.name);
-          input.onmidimessage = (e) => {
-            const bytes = new Uint8Array(e.data);
-
-            if (bytes[0] === 0xF0 && bytes.at(-1) === 0xF7) {
-              const patch = parsePatch(bytes);
-              if (patch) {
-                console.log("🎛 Parsed patch:", patch);
-                setPatch(patch);
-              } else {
-                console.log("⚠️ Unrecognized SysEx:", bytes);
-              }
-            } else {
-              console.log("🎧 Non-SysEx message:", bytes);
-            }
-          };
-        }
-      } catch (err) {
-        console.error("❌ Failed to access WebMIDI:", err);
-        setStatus("Error");
-      }
+    if (inputs.length === 0) {
+      setStatus("No MIDI input");
+      return;
     }
 
-    setupMIDI();
-  }, [setPatch]);
+    setStatus("Connected");
+    onMessage(inputs[0], (data) => {
+      const patch = parsePatch(data);
+      if (patch) {
+        console.log("Parsed patch:", patch);
+        setPatch(patch);
+      } else {
+        console.log("Unrecognized SysEx:", data);
+      }
+    });
+  }, []);
 
   return (
-    <header
-      style={{
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center",
-        background: "#1a1a1a",
-        color: "#eee",
-        padding: "8px 16px",
-        borderBottom: "1px solid #333",
-      }}
-    >
-      <span>🎚 VG-88 Web Editor</span>
-      <span
-        style={{
-          color:
-            status === "Connected"
-              ? "#00ff99"
-              : status === "Error"
-              ? "#ff6666"
-              : "#ffaa00",
-        }}
-      >
-        {status}
-      </span>
-    </header>
+    <div className="flex justify-between items-center p-3 bg-neutral-900 text-neutral-200 border-b border-neutral-700">
+      <div className="font-semibold">🎛️ VG-88 Connected</div>
+      <div className="text-sm text-neutral-400">{status}</div>
+    </div>
   );
 }
