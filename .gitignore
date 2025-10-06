@@ -1,0 +1,118 @@
+# ---------------------------------------------------
+# Core project ignore rules for V-editor web + packages
+# ---------------------------------------------------
+
+# Node / pnpm
+node_modules/
+.pnpm-store/
+.pnpm-debug.log*
+pnpm-debug.log*
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Build outputs
+dist/
+build/
+.next/
+out/
+coverage/
+tmp/
+temp/
+.cache/
+vite-cache/
+
+# Local environment
+.env
+.env.local
+.env.development.local
+.env.production.local
+.env.test.local
+
+# Editor / IDE files
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.DS_Store
+Thumbs.db
+
+# TypeScript
+*.tsbuildinfo
+tsconfig.tsbuildinfo
+
+# Logs
+*.log
+logs/
+lerna-debug.log
+debug.log
+
+# Misc system files
+desktop.ini
+*.bak
+*.tmp
+
+# OS metadata
+.DS_Store
+ehthumbs.db
+Icon?
+__MACOSX/
+
+# Local runtime data
+*.pid
+*.seed
+*.pid.lock
+
+# Build artifacts from packages
+packages/*/lib/
+packages/*/dist/
+packages/*/build/
+packages/*/.turbo/
+
+# Next.js specific
+.next/
+out/
+.vercel/
+.vscode/settings.json
+
+# Test coverage
+coverage/
+*.lcov
+
+# Local developer caches
+.eslintcache
+.stylelintcache
+.cache-loader
+.husky/_/
+lint-staged.config.js
+
+# Mac & Windows cruft
+*.orig
+*.rej
+$RECYCLE.BIN/
+
+# Local archives
+*.tgz
+*.zip
+*.tar.gz
+
+# Custom runtime files
+apps/web/.next/
+apps/web/out/
+apps/web/.vercel/
+apps/web/node_modules/
+apps/web/.env.local
+
+# MIDI dumps or test files
+*.mid
+*.syx
+*.bin
+*.patchdump
+*.midi.json
+
+# ---------------------------------------------------
+# End of file
+# ---------------------------------------------------

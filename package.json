@@ -1,0 +1,23 @@
+{
+  "name": "v-editor-web-monorepo",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=18.17"
+  },
+  "scripts": {
+    "dev": "next dev -p 3000 -H 0.0.0.0 -w apps/web",
+    "build": "turbo build",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "turbo": "2.1.1"
+  },
+  "dependencies": {
+    "next-transpile-modules": "^10.0.1"
+  }
+}
